@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RKB International — Advanced Engineering Solutions</title>
+  <meta name="description" content="RKB International: 40+ years of precision engineering. Bearings, flow control, rotating equipment, motion drives and more." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Syne:wght@400;500;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <style>
+    :root {
+      --ink: #f5f2ee; --ink2: #ede9e3; --ink3: #e2ddd6;
+      --steel: #6a5c50; --steel2: #3a2e24; --steel3: #1a1008;
+      --gold: #8a4a20; --gold2: #a85c2a;
+      --mono: 'JetBrains Mono', monospace;
+      --serif: 'Cormorant Garamond', serif;
+      --sans: 'Syne', sans-serif;
+      --ease: cubic-bezier(.4,0,.2,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 20px; }
+    body { background: var(--ink); color: var(--steel3); font-family: var(--sans); cursor: none; overflow-x: hidden; }
+
+    /* ── Cursor ── */
+    #cur { position: fixed; width: 6px; height: 6px; background: var(--gold); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); }
+    #cur2 { position: fixed; width: 28px; height: 28px; border: 1.5px solid var(--gold); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); opacity: .6; }
+    a, button { cursor: none; }
+
+    /* ── Reveal ── */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+    .reveal.on { opacity: 1; transform: translateY(0); }
+
+    /* ── Global section ── */
+    section { padding: 110px 90px; }
+    .sec-label { display: inline-block; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .18em; color: var(--gold); border-left: 2px solid var(--gold); padding-left: 12px; margin-bottom: 20px; }
+    .sec-h2 { font-family: var(--serif); font-size: clamp(2rem,4vw,3.2rem); font-weight: 400; color: var(--steel3); line-height: 1.15; }
+
+    /* ── Nav ── */
+    .nav { position: fixed; top: 0; left: 0; right: 0; height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 48px; background: rgba(245,242,238,.96); backdrop-filter: blur(14px); border-bottom: 1px solid var(--gold); z-index: 100; }
+    .nav-logo { font-family: var(--serif); font-size: 1.75rem; font-weight: 500; color: var(--steel3); text-decoration: none; letter-spacing: .02em; }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--steel2); text-decoration: none; transition: color .2s; }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-cta { border: 1.5px solid var(--gold) !important; color: var(--gold) !important; padding: 8px 20px; border-radius: 2px; transition: background .2s, color .2s !important; }
+    .nav-cta:hover { background: var(--gold) !important; color: var(--ink) !important; }
+
+    /* ── Hero ── */
+    .hero { position: relative; min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 100px 80px 60px; overflow: hidden; }
+    .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .hero-left { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 28px; }
+    .eyebrow { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .18em; color: var(--gold); border-left: 2px solid var(--gold); padding-left: 12px; }
+    .hero h1 { font-family: var(--serif); font-size: clamp(3rem,6vw,5.5rem); font-weight: 400; line-height: 1.05; color: var(--steel3); }
+    .hero h1 em { font-style: italic; color: var(--gold); }
+    .hero-sub { font-family: var(--sans); font-size: .95rem; line-height: 1.7; color: var(--steel); max-width: 420px; }
+    .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; }
+    .btn-primary { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; background: var(--gold); color: var(--ink); border: none; padding: 14px 28px; border-radius: 2px; transition: background .2s; }
+    .btn-primary:hover { background: var(--gold2); }
+    .btn-outline { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; background: transparent; color: var(--gold); border: 1.5px solid var(--gold); padding: 14px 28px; border-radius: 2px; transition: background .2s, color .2s; }
+    .btn-outline:hover { background: var(--gold); color: var(--ink); }
+    .hero-stats { display: flex; gap: 36px; padding-top: 12px; border-top: 1px solid var(--ink3); }
+    .stat { display: flex; flex-direction: column; gap: 2px; }
+    .stat-n { font-family: var(--serif); font-size: 1.8rem; font-weight: 500; color: var(--steel3); line-height: 1; }
+    .stat-l { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--steel); }
+    .hero-right { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; height: 100%; min-height: 500px; }
+    #hero-canvas { width: 100%; height: 100%; display: block; }
+
+    /* ── About ── */
+    .about { background: var(--ink2); }
+    .about-top { margin-bottom: 56px; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+    .about-text { display: flex; flex-direction: column; gap: 20px; }
+    .about-text p { font-family: var(--sans); font-size: .95rem; line-height: 1.75; color: var(--steel); }
+    .about-leaders { display: flex; flex-direction: column; gap: 16px; padding-top: 12px; border-top: 1px solid var(--ink3); }
+    .leader { display: flex; flex-direction: column; gap: 3px; }
+    .leader-name { font-family: var(--serif); font-size: 1.05rem; font-weight: 500; color: var(--steel3); }
+    .leader-role { font-family: var(--mono); font-size: 12px; color: var(--steel); text-transform: uppercase; letter-spacing: .1em; }
+    .about-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .acard { border: 1px solid var(--ink3); border-top: 3px solid var(--gold); padding: 28px 24px; display: flex; flex-direction: column; gap: 8px; background: var(--ink); }
+    .acard-n { font-family: var(--serif); font-size: 2.2rem; font-weight: 500; color: var(--gold); line-height: 1; }
+    .acard-t { font-family: var(--sans); font-size: .85rem; font-weight: 700; color: var(--steel3); text-transform: uppercase; letter-spacing: .06em; }
+    .acard-d { font-family: var(--sans); font-size: .82rem; color: var(--steel); line-height: 1.6; }
+
+    /* ── Pillars ── */
+    .pillars { background: var(--ink); }
+    .pillars-top { margin-bottom: 56px; }
+    .pillars-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; }
+    .pillar { padding: 36px 28px 32px; background: var(--ink2); border: 1px solid var(--ink3); position: relative; overflow: hidden; }
+    .pillar-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); }
+    .pillar:hover .pillar-bar { transform: scaleX(1); }
+    .pillar-n { font-family: var(--mono); font-size: 12px; color: var(--gold); letter-spacing: .14em; display: block; margin-bottom: 20px; }
+    .pillar h3 { font-family: var(--serif); font-size: 1.5rem; font-weight: 400; color: var(--steel3); margin-bottom: 12px; }
+    .pillar p { font-family: var(--sans); font-size: .875rem; color: var(--steel); line-height: 1.7; }
+
+    /* ── Industries ── */
+    .industries { background: var(--ink2); }
+    .ind-top { margin-bottom: 56px; }
+    .ind-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 2px; }
+    .ind-card { background: var(--ink); padding: 40px 32px; display: flex; flex-direction: column; gap: 14px; transition: background .25s var(--ease); }
+    .ind-card:hover { background: var(--ink3); }
+    .ind-icon { font-size: 1.6rem; color: var(--gold); line-height: 1; font-family: var(--serif); }
+    .ind-card h3 { font-family: var(--serif); font-size: 1.25rem; font-weight: 400; color: var(--steel3); }
+    .ind-card p { font-family: var(--sans); font-size: .82rem; color: var(--steel); line-height: 1.65; }
+
+    /* ── Products ── */
+    .products { background: var(--ink); padding-bottom: 80px; }
+    .products-top { margin-bottom: 48px; }
+    .pf-row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 16px; }
+    .pf-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pf-btn { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; background: transparent; border: 1px solid var(--ink3); color: var(--steel); padding: 8px 16px; border-radius: 2px; cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
+    .pf-btn:hover, .pf-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(138,74,32,.06); }
+    .pf-search { margin-left: auto; }
+    .pf-search input { font-family: var(--mono); font-size: 13px; background: var(--ink2); border: 1px solid var(--ink3); color: var(--steel3); padding: 9px 16px; border-radius: 2px; width: 240px; outline: none; transition: border-color .2s; }
+    .pf-search input:focus { border-color: var(--gold); }
+    .pf-search input::placeholder { color: var(--steel); }
+    .pf-count { font-family: var(--mono); font-size: 12px; color: var(--steel); letter-spacing: .1em; margin-bottom: 32px; }
+    .pf-count span { color: var(--gold); }
+    .pc-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap: 20px; }
+    .pc { background: var(--ink2); border: 1px solid var(--ink3); overflow: hidden; transition: box-shadow .25s var(--ease), border-color .25s var(--ease); cursor: pointer; }
+    .pc:hover { border-color: rgba(138,74,32,.35); box-shadow: 0 8px 32px rgba(26,16,8,.10); }
+    .pc-img { overflow: hidden; aspect-ratio: 1; background: var(--ink3); display: flex; align-items: center; justify-content: center; }
+    .pc-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s var(--ease); }
+    .pc:hover .pc-img img { transform: scale(1.04); }
+    .pc-body { padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+    .pc-cat { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--gold); }
+    .pc h4 { font-family: var(--sans); font-size: .82rem; font-weight: 600; color: var(--steel3); line-height: 1.4; }
+    .pc-ind { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+    .pc-tag { font-family: var(--mono); font-size: 10px; color: var(--steel); border: 1px solid var(--ink3); padding: 2px 6px; border-radius: 2px; text-transform: uppercase; letter-spacing: .08em; }
+    .no-results { font-family: var(--sans); color: var(--steel); padding: 48px 0; text-align: center; display: none; }
+
+    /* ── Vision ── */
+    .vision { background: var(--steel3); padding: 110px 90px; }
+    .vision .sec-label { color: var(--gold2); }
+    .vision-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+    .vision-left { display: flex; flex-direction: column; gap: 0; }
+    .vision blockquote { font-family: var(--serif); font-size: clamp(1.4rem,2.5vw,2rem); font-style: italic; font-weight: 300; color: var(--ink); line-height: 1.5; margin-bottom: 28px; position: relative; }
+    .vision blockquote::before { content: '\201C'; font-size: 5rem; color: var(--gold); line-height: 0; position: absolute; top: 28px; left: -24px; opacity: .4; }
+    .vision-left p { font-family: var(--sans); font-size: .9rem; color: var(--steel); line-height: 1.7; }
+    .values-list { display: flex; flex-direction: column; }
+    .value-item { padding: 24px 0; border-bottom: 1px solid rgba(245,242,238,.08); display: flex; flex-direction: column; gap: 6px; }
+    .value-item:first-child { border-top: 1px solid rgba(245,242,238,.08); }
+    .value-item h3 { font-family: var(--serif); font-size: 1.15rem; font-weight: 400; color: var(--ink); }
+    .value-item p { font-family: var(--sans); font-size: .82rem; color: var(--steel); line-height: 1.65; }
+
+    /* ── Offices ── */
+    .offices { background: var(--ink2); }
+    .offices-top { margin-bottom: 56px; }
+    .offices-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+    .office-card { background: var(--ink); border: 1px solid var(--ink3); padding: 32px 28px; display: flex; flex-direction: column; gap: 16px; transition: border-color .25s; }
+    .office-card:hover { border-color: rgba(138,74,32,.3); }
+    .office-card.hq { border-top: 3px solid var(--gold); }
+    .office-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .office-city { font-family: var(--serif); font-size: 1.4rem; font-weight: 500; color: var(--steel3); }
+    .office-badge { font-family: var(--mono); font-size: 11px; background: var(--gold); color: var(--ink); padding: 2px 8px; border-radius: 2px; text-transform: uppercase; letter-spacing: .1em; }
+    .office-role { font-family: var(--mono); font-size: 11px; color: var(--steel); text-transform: uppercase; letter-spacing: .1em; margin-left: auto; }
+    .office-addr { font-family: var(--sans); font-size: .82rem; color: var(--steel); line-height: 1.65; }
+    .office-contacts { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--ink3); }
+    .office-contacts a { font-family: var(--mono); font-size: 12px; color: var(--gold); text-decoration: none; letter-spacing: .04em; transition: color .2s; }
+    .office-contacts a:hover { color: var(--gold2); }
+
+    /* ── Contact ── */
+    .contact { background: var(--ink); }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+    .contact-left p { font-family: var(--sans); font-size: .9rem; color: var(--steel); line-height: 1.7; margin-bottom: 36px; }
+    .contact-info { display: flex; flex-direction: column; gap: 20px; }
+    .ci { display: flex; flex-direction: column; gap: 4px; }
+    .ci-label { font-family: var(--mono); font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: .14em; }
+    .ci a, .ci span { font-family: var(--sans); font-size: .88rem; color: var(--steel2); text-decoration: none; transition: color .2s; }
+    .ci a:hover { color: var(--gold); }
+    .contact-form { display: flex; flex-direction: column; gap: 20px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-field { display: flex; flex-direction: column; gap: 7px; }
+    .form-field label { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--steel); }
+    .form-field input, .form-field select, .form-field textarea { font-family: var(--sans); font-size: .88rem; background: var(--ink2); border: 1px solid var(--ink3); color: var(--steel3); padding: 11px 14px; border-radius: 2px; outline: none; transition: border-color .2s; resize: vertical; width: 100%; }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--gold); }
+    .form-field input::placeholder, .form-field textarea::placeholder { color: var(--steel); }
+    .btn-submit { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; background: var(--gold); color: var(--ink); border: none; padding: 14px 32px; border-radius: 2px; align-self: flex-start; transition: background .2s; }
+    .btn-submit:hover { background: var(--gold2); }
+    .form-success { display: none; flex-direction: column; align-items: flex-start; gap: 12px; padding: 48px 0; }
+    .form-success.show { display: flex; }
+    .success-icon { font-size: 2rem; color: var(--gold); width: 52px; height: 52px; border: 2px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--mono); }
+    .form-success h3 { font-family: var(--serif); font-size: 1.6rem; font-weight: 400; color: var(--steel3); }
+    .form-success p { font-family: var(--sans); font-size: .9rem; color: var(--steel); line-height: 1.65; }
+
+    /* ── Footer ── */
+    .footer { background: var(--steel3); padding: 64px 80px 0; }
+    .footer-inner { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; padding-bottom: 48px; border-bottom: 1px solid rgba(245,242,238,.08); }
+    .footer-brand { display: flex; flex-direction: column; gap: 14px; }
+    .footer-logo { font-family: var(--serif); font-size: 1.3rem; font-weight: 500; color: var(--ink); }
+    .footer-logo em { font-style: normal; color: var(--gold); }
+    .footer-brand p { font-family: var(--sans); font-size: .85rem; color: var(--steel); line-height: 1.65; max-width: 300px; }
+    .footer-cin { font-family: var(--mono); font-size: 11px; color: var(--steel); letter-spacing: .08em; opacity: .6; }
+    .footer-nav { display: flex; flex-direction: column; gap: 10px; }
+    .footer-nav-title { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--gold); margin-bottom: 4px; }
+    .footer-nav a { font-family: var(--sans); font-size: .85rem; color: var(--steel); text-decoration: none; transition: color .2s; }
+    .footer-nav a:hover { color: var(--ink); }
+    .footer-bottom { padding: 20px 0; text-align: center; }
+    .footer-bottom span { font-family: var(--mono); font-size: 11px; color: var(--steel); opacity: .5; letter-spacing: .08em; }
+
+    /* ── Modal ── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(26,16,8,.82); display: flex; align-items: center; justify-content: center; z-index: 500; backdrop-filter: blur(6px); padding: 24px; }
+    .modal-overlay.hidden { display: none; }
+    .modal-card { position: relative; background: var(--ink2); border: 1px solid rgba(138,74,32,.5); width: min(780px,95vw); max-height: 90vh; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; box-shadow: 0 32px 80px rgba(26,16,8,.5); animation: modalIn .22s var(--ease); }
+    @keyframes modalIn { from { opacity:0; transform:scale(.92); } to { opacity:1; transform:scale(1); } }
+    .modal-close { position: absolute; top: 14px; right: 16px; background: none; border: none; color: var(--steel); font-size: 1.2rem; line-height: 1; z-index: 10; transition: color .2s; }
+    .modal-close:hover { color: var(--gold); }
+    .modal-img-wrap { background: var(--ink3); display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 320px; }
+    .modal-img-wrap img { width: 80%; height: 80%; object-fit: contain; }
+    .modal-info { padding: 32px 28px; display: flex; flex-direction: column; gap: 16px; border-left: 2px solid var(--gold); overflow-y: auto; }
+    .modal-cat { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .16em; color: var(--gold); }
+    .modal-name { font-family: var(--serif); font-size: 1.5rem; font-weight: 400; color: var(--steel3); line-height: 1.25; }
+    .modal-divider { height: 1px; background: var(--ink3); margin: 2px 0; }
+    .modal-row { display: flex; flex-direction: column; gap: 8px; }
+    .modal-info-label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .14em; color: var(--steel); }
+    .modal-info-val { font-family: var(--sans); font-size: .88rem; color: var(--steel2); }
+    .modal-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .modal-tag { font-family: var(--mono); font-size: 10px; color: var(--steel); border: 1px solid var(--ink3); padding: 4px 10px; border-radius: 2px; text-transform: uppercase; letter-spacing: .08em; }
+    .modal-enquire { margin-top: 6px; align-self: flex-start; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; background: var(--gold); color: var(--ink); border: none; padding: 12px 24px; border-radius: 2px; transition: background .2s; }
+    .modal-enquire:hover { background: var(--gold2); }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      section { padding: 72px 28px; }
+      body { cursor: auto; } #cur, #cur2 { display: none; } a, button { cursor: auto; }
+      .nav { padding: 0 20px; } .nav-links { gap: 16px; } .nav-links a { font-size: 11px; }
+      .hero { grid-template-columns: 1fr; padding: 100px 24px 48px; gap: 40px; }
+      .hero-right { min-height: 320px; }
+      .about-grid { grid-template-columns: 1fr; gap: 40px; }
+      .pillars-grid { grid-template-columns: 1fr 1fr; }
+      .ind-grid { grid-template-columns: 1fr 1fr; }
+      .vision { padding: 72px 28px; } .vision-grid { grid-template-columns: 1fr; gap: 48px; }
+      .vision blockquote { font-size: 1.4rem; } .vision blockquote::before { display: none; }
+      .offices-grid { grid-template-columns: 1fr 1fr; }
+      .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+      .form-row { grid-template-columns: 1fr; }
+      .footer { padding: 48px 24px 0; } .footer-inner { grid-template-columns: 1fr 1fr; } .footer-brand { grid-column: 1/-1; }
+    }
+    @media (max-width: 680px) {
+      .nav-links a:not(.nav-cta) { display: none; }
+      .pf-search { width: 100%; } .pf-search input { width: 100%; }
+    }
+    @media (max-width: 580px) {
+      .modal-card { grid-template-columns: 1fr; }
+      .modal-img-wrap { min-height: 220px; }
+      .modal-info { border-left: none; border-top: 2px solid var(--gold); }
+    }
+    @media (max-width: 480px) {
+      .about-cards { grid-template-columns: 1fr; }
+      .pillars-grid { grid-template-columns: 1fr; }
+      .ind-grid { grid-template-columns: 1fr; }
+      .offices-grid { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<nav class="nav">
+  <a class="nav-logo" href="#hero" onclick="ss('hero');return false;">RKB<span>I</span>nternational</a>
+  <div class="nav-links">
+    <a href="#about"      onclick="ss('about');return false;">About</a>
+    <a href="#products"   onclick="ss('products');return false;">Products</a>
+    <a href="#industries" onclick="ss('industries');return false;">Industries</a>
+    <a href="#vision"     onclick="ss('vision');return false;">Vision</a>
+    <a href="#offices"    onclick="ss('offices');return false;">Offices</a>
+    <a href="#contact"    onclick="ss('contact');return false;">Contact</a>
+    <a href="#contact" class="nav-cta" onclick="ss('contact');return false;">Enquire Now</a>
+  </div>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <section id="hero" class="hero">
+    <canvas id="hero-bg" class="hero-bg"></canvas>
+    <div class="hero-left">
+      <span class="eyebrow">Advanced Engineering Solutions</span>
+      <h1>Making<br><em>Complex</em><br>Things<br>Simple</h1>
+      <p class="hero-sub">RKB International delivers precision-engineered solutions across bearings, flow control, rotating equipment and more — serving heavy industries for over 40 years.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="ss('products')">Explore Products</button>
+        <button class="btn-outline" onclick="ss('contact')">Get in Touch</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-n">40+</span><span class="stat-l">Years</span></div>
+        <div class="stat"><span class="stat-n">30+</span><span class="stat-l">Partners</span></div>
+        <div class="stat"><span class="stat-n">60</span><span class="stat-l">Products</span></div>
+        <div class="stat"><span class="stat-n">5</span><span class="stat-l">Offices</span></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <canvas id="hero-canvas"></canvas>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="about">
+    <div class="about-top reveal">
+      <span class="sec-label">About Us</span>
+      <h2 class="sec-h2">An engineering partner<br>you can depend on</h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>RKB International has been at the forefront of advanced engineering solutions for heavy industries since 1980. From a regional distributor, we have grown into a pan-India and Middle East presence with over 30 strategic global partnerships.</p>
+        <p>We serve steel, power, aluminium, defence, aerospace, ports, cement, mining, and oil &amp; gas industries — providing consultancy, engineering, sales, service, and product distribution under one roof.</p>
+        <div class="about-leaders">
+          <div class="leader"><span class="leader-name">Rajesh Vajir</span><span class="leader-role">Managing Director</span></div>
+          <div class="leader"><span class="leader-name">Rahul Vajir</span><span class="leader-role">Director — Sales &amp; Operations</span></div>
+          <div class="leader"><span class="leader-name">Mehul Vajir</span><span class="leader-role">Director — Business Development &amp; Finance</span></div>
+        </div>
+      </div>
+      <div class="about-cards">
+        <div class="acard reveal" style="transition-delay:.1s"><span class="acard-n">40+</span><span class="acard-t">Years of Legacy</span><span class="acard-d">Engineering excellence since 1980, officially incorporated in 2009.</span></div>
+        <div class="acard reveal" style="transition-delay:.2s"><span class="acard-n">30+</span><span class="acard-t">Global Partners</span><span class="acard-d">Strategic alliances with world-class manufacturers and technology leaders.</span></div>
+        <div class="acard reveal" style="transition-delay:.3s"><span class="acard-n">55+</span><span class="acard-t">Team Members</span><span class="acard-d">Expert engineers and professionals across five offices.</span></div>
+        <div class="acard reveal" style="transition-delay:.4s"><span class="acard-n">9</span><span class="acard-t">Industries Served</span><span class="acard-d">Steel, Power, Aluminium, Defence, Ports, Cement, Mining, Oil &amp; Gas, Aerospace.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLARS -->
+  <section class="pillars">
+    <div class="pillars-top reveal">
+      <span class="sec-label">What We Do</span>
+      <h2 class="sec-h2">Four pillars of<br>our service model</h2>
+    </div>
+    <div class="pillars-grid">
+      <div class="pillar reveal" style="transition-delay:0s"><div class="pillar-bar"></div><span class="pillar-n">01</span><h3>Consultancy</h3><p>We diagnose operational challenges and engineer bespoke solutions — from root-cause analysis to full project scoping and OEM coordination.</p></div>
+      <div class="pillar reveal" style="transition-delay:.12s"><div class="pillar-bar"></div><span class="pillar-n">02</span><h3>Engineering</h3><p>Precision application engineering backed by 40+ years of domain knowledge, ensuring the right product for every critical environment.</p></div>
+      <div class="pillar reveal" style="transition-delay:.24s"><div class="pillar-bar"></div><span class="pillar-n">03</span><h3>Sales &amp; Service</h3><p>End-to-end commercial support with installation supervision, commissioning, condition monitoring and on-site maintenance services.</p></div>
+      <div class="pillar reveal" style="transition-delay:.36s"><div class="pillar-bar"></div><span class="pillar-n">04</span><h3>Distribution</h3><p>Pan-India distribution network with 5 strategically located offices ensuring fast availability and reduced downtime for our partners.</p></div>
+    </div>
+  </section>
+
+  <!-- INDUSTRIES -->
+  <section id="industries" class="industries">
+    <div class="ind-top reveal">
+      <span class="sec-label">Industries</span>
+      <h2 class="sec-h2">Serving heavy industry<br>across eight sectors</h2>
+    </div>
+    <div class="ind-grid">
+      <div class="ind-card reveal" style="transition-delay:0s"><span class="ind-icon">⚙</span><h3>Steel &amp; Metal</h3><p>Rolling mills, continuous casters, blast furnaces, and downstream processing.</p></div>
+      <div class="ind-card reveal" style="transition-delay:.08s"><span class="ind-icon"><svg viewBox="0 0 24 24" fill="currentColor" style="width:1.6rem;height:1.6rem;display:block"><path d="M7 2v11h3v9l7-12h-4l4-8z"/><path d="M11.5 1.5A10.5 10.5 0 0 1 19.8 17H17.6A8.5 8.5 0 0 0 11.5 3.5a8.5 8.5 0 0 0-6.1 14.5H3.2A10.5 10.5 0 0 1 11.5 1.5z" opacity=".35"/></svg></span><h3>Power</h3><p>Thermal, hydro and renewable power plants demanding highest reliability.</p></div>
+      <div class="ind-card reveal" style="transition-delay:.16s"><span class="ind-icon">◇</span><h3>Aluminium</h3><p>Smelters, rolling mills and extrusion lines with high thermal loads.</p></div>
+      <div class="ind-card reveal" style="transition-delay:.24s"><span class="ind-icon">◆</span><h3>Mining</h3><p>Excavators, conveyors, crushers and ore processing in extreme conditions.</p></div>
+      <div class="ind-card reveal" style="transition-delay:.32s"><span class="ind-icon">▣</span><h3>Cement</h3><p>Kilns, mills, crushers and material transport in harsh dust environments.</p></div>
+      <div class="ind-card reveal" style="transition-delay:.40s"><span class="ind-icon"><svg viewBox="0 0 24 24" fill="currentColor" style="width:1.6rem;height:1.6rem;display:block"><path d="M20 21c-1.39 0-2.78-.47-4-1.32-2.44 1.71-5.56 1.71-8 0C6.78 20.53 5.39 21 4 21H2v2h2c1.38 0 2.74-.35 4-.99 2.52 1.29 5.48 1.29 8 0 1.26.65 2.62.99 4 .99h2v-2h-2zM3.95 19H4c1.6 0 3.02-.88 4-2 .98 1.12 2.4 2 4 2s3.02-.88 4-2c.98 1.12 2.4 2 4 2h.05l1.89-6.68c.08-.26.06-.54-.06-.79s-.34-.42-.6-.5L20 10.62V6c0-1.1-.9-2-2-2h-3V1H9v3H6c-1.1 0-2 .9-2 2v4.62l-1.29.42c-.26.08-.48.26-.6.5s-.15.52-.06.79L3.95 19zM6 6h12v3.97L12 8 6 9.97V6z"/></svg></span><h3>Ports &amp; Logistics</h3><p>Ship unloaders, conveyor systems, cranes and bulk material handling.</p></div>
+      <div class="ind-card reveal" style="transition-delay:.48s"><span class="ind-icon">◉</span><h3>Defence &amp; Aerospace</h3><p>Mission-critical components requiring exacting tolerances and traceability.</p></div>
+      <div class="ind-card reveal" style="transition-delay:.56s"><span class="ind-icon">◈</span><h3>Oil &amp; Gas</h3><p>Upstream and downstream equipment for upstream drilling and refineries.</p></div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section id="products" class="products">
+    <div class="products-top">
+      <span class="sec-label">Products</span>
+      <h2 class="sec-h2">60 precision-engineered<br>product lines</h2>
+    </div>
+    <div class="pf-row">
+      <div class="pf-filters" id="pf-filters"></div>
+      <div class="pf-search"><input type="text" id="pf-search" placeholder="Search products or industries…" /></div>
+    </div>
+    <p class="pf-count"><span id="pf-num">60</span> of 60 products</p>
+    <div class="pc-grid" id="pc-grid"></div>
+    <div class="no-results" id="no-results">No products match your search.</div>
+  </section>
+
+  <!-- VISION -->
+  <section id="vision" class="vision">
+    <div class="vision-grid">
+      <div class="vision-left reveal">
+        <span class="sec-label">Vision</span>
+        <blockquote>"A joyfully expanding global conscious enterprise, making complex things simple for all stakeholders through advanced technology."</blockquote>
+        <p>Our vision drives everything — from the partnerships we form to the products we select and the way we work with every client. We target 25–30% annual growth as we expand into Middle East, Africa, and Southeast Asia.</p>
+      </div>
+      <div class="vision-right">
+        <span class="sec-label reveal">Our Values</span>
+        <div class="values-list">
+          <div class="value-item reveal" style="transition-delay:0s"><h3>Dependability &amp; Quality</h3><p>Every product and service we deliver is backed by rigorous quality checks and our word.</p></div>
+          <div class="value-item reveal" style="transition-delay:.1s"><h3>Growth Mindset</h3><p>We invest in continuous learning and collaboration to stay ahead of industrial challenges.</p></div>
+          <div class="value-item reveal" style="transition-delay:.2s"><h3>Transparency</h3><p>Open, honest communication with every stakeholder — partners, clients, and team members.</p></div>
+          <div class="value-item reveal" style="transition-delay:.3s"><h3>Problem Solving</h3><p>We approach every challenge with curiosity, creativity, and engineering discipline.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OFFICES -->
+  <section id="offices" class="offices">
+    <div class="offices-top reveal">
+      <span class="sec-label">Our Offices</span>
+      <h2 class="sec-h2">Five offices across<br>India and the Middle East</h2>
+    </div>
+    <div class="offices-grid">
+      <div class="office-card hq reveal" style="transition-delay:0s">
+        <div class="office-head"><span class="office-city">Delhi</span><span class="office-badge">HQ</span><span class="office-role">Headquarters</span></div>
+        <p class="office-addr">A-41, Espire Building, Main Mathura Road, Mohan Cooperative Industrial Estate, New Delhi – 110044</p>
+        <div class="office-contacts"><a href="tel:+919439427364">+91 94394 27364</a><a href="mailto:info@rkbinternational.com">info@rkbinternational.com</a></div>
+      </div>
+      <div class="office-card reveal" style="transition-delay:.09s">
+        <div class="office-head"><span class="office-city">Ahmedabad</span><span class="office-role">Regional Office</span></div>
+        <p class="office-addr">17th Floor, Paragraph Block B, Mondeal Heights, Sarkhej Gandhinagar Highway, Ahmedabad – 380015, Gujarat, India</p>
+        <div class="office-contacts"><a href="tel:+919439427364">+91 94394 27364</a><a href="mailto:info@rkbinternational.com">info@rkbinternational.com</a></div>
+      </div>
+      <div class="office-card reveal" style="transition-delay:.18s">
+        <div class="office-head"><span class="office-city">Raipur</span><span class="office-role">Regional Office</span></div>
+        <p class="office-addr">Wallfort Ozone, 301, 3rd Floor, Bilaspur Road, Fafadih, Raipur – 492009, Chhattisgarh</p>
+        <div class="office-contacts"><a href="tel:+919439427364">+91 94394 27364</a><a href="mailto:info@rkbinternational.com">info@rkbinternational.com</a></div>
+      </div>
+      <div class="office-card reveal" style="transition-delay:.27s">
+        <div class="office-head"><span class="office-city">Rourkela</span><span class="office-role">Regional Office</span></div>
+        <p class="office-addr">2nd Floor, Shreeji Krupa Complex, Madhusudan Marg, Bisra Road, Rourkela – 769001, Odisha, India</p>
+        <div class="office-contacts"><a href="tel:+919439427364">+91 94394 27364</a><a href="mailto:info@rkbinternational.com">info@rkbinternational.com</a></div>
+      </div>
+      <div class="office-card reveal" style="transition-delay:.36s">
+        <div class="office-head"><span class="office-city">Dubai</span><span class="office-role">Middle East Office</span></div>
+        <p class="office-addr">DSO-IFZA, IFZA Properties, Dubai Silicon Oasis, Dubai, UAE</p>
+        <div class="office-contacts"><a href="tel:+919439427364">+91 94394 27364</a><a href="mailto:info@rkbinternational.com">info@rkbinternational.com</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="contact">
+    <div class="contact-grid">
+      <div class="contact-left reveal">
+        <span class="sec-label">Contact</span>
+        <h2 class="sec-h2" style="font-size:clamp(2rem,3.5vw,3rem);margin-bottom:20px;">Let's solve your<br>engineering challenge</h2>
+        <p>Reach out for product enquiries, technical consultations, or to explore how RKB International can support your operations.</p>
+        <div class="contact-info">
+          <div class="ci"><span class="ci-label">Phone</span><a href="tel:+919439427364">+91 94394 27364</a></div>
+          <div class="ci"><span class="ci-label">Email</span><a href="mailto:info@rkbinternational.com">info@rkbinternational.com</a></div>
+          <div class="ci"><span class="ci-label">Headquarters</span><span>Espire Building, Main Mathura Road, New Delhi – 110044</span></div>
+        </div>
+      </div>
+      <div class="contact-right reveal" style="transition-delay:.15s">
+        <div class="contact-form" id="contact-form">
+          <div class="form-row">
+            <div class="form-field"><label>Full Name</label><input type="text" placeholder="Your name" /></div>
+            <div class="form-field"><label>Company</label><input type="text" placeholder="Company name" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-field"><label>Email</label><input type="email" placeholder="you@company.com" /></div>
+            <div class="form-field"><label>Phone</label><input type="tel" placeholder="+91 …" /></div>
+          </div>
+          <div class="form-field">
+            <label>Industry</label>
+            <select><option value="" disabled selected>Select your industry</option><option>Steel &amp; Metal</option><option>Power</option><option>Ports &amp; Logistics</option><option>Oil &amp; Gas</option><option>Cement</option><option>Mining</option><option>Aluminium</option><option>Defence &amp; Aerospace</option><option>Other</option></select>
+          </div>
+          <div class="form-field"><label>Message</label><textarea rows="5" placeholder="Describe your requirement…"></textarea></div>
+          <button class="btn-submit" id="btn-submit">Send Enquiry</button>
+        </div>
+        <div class="form-success" id="form-success">
+          <span class="success-icon">✓</span>
+          <h3>Enquiry received</h3>
+          <p>Thank you — our team will respond within one business day.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-logo">RKB<em>I</em>nternational</span>
+      <p>Advanced engineering solutions for heavy industries. Pan-India &amp; Middle East.</p>
+      <span class="footer-cin">CIN: U51900GJ2009PTC058000</span>
+    </div>
+    <nav class="footer-nav">
+      <span class="footer-nav-title">Company</span>
+      <a href="#about" onclick="ss('about');return false;">About</a>
+      <a href="#products" onclick="ss('products');return false;">Products</a>
+      <a href="#industries" onclick="ss('industries');return false;">Industries</a>
+      <a href="#vision" onclick="ss('vision');return false;">Vision</a>
+      <a href="#offices" onclick="ss('offices');return false;">Offices</a>
+    </nav>
+    <nav class="footer-nav">
+      <span class="footer-nav-title">Connect</span>
+      <a href="tel:+919439427364">+91 94394 27364</a>
+      <a href="mailto:info@rkbinternational.com">info@rkbinternational.com</a>
+      <a href="https://rkbinternational.com" target="_blank" rel="noopener">rkbinternational.com</a>
+    </nav>
+  </div>
+  <div class="footer-bottom"><span id="yr"></span></div>
+</footer>
+
+<!-- MODAL -->
+<div id="modal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="modal-close">&#x2715;</button>
+    <div class="modal-img-wrap"><img id="modal-img" src="" alt="" /></div>
+    <div class="modal-info">
+      <span class="modal-cat" id="modal-cat"></span>
+      <h3 class="modal-name" id="modal-name"></h3>
+      <div class="modal-divider"></div>
+      <div class="modal-row"><span class="modal-info-label">Industries Served</span><div class="modal-tags" id="modal-tags"></div></div>
+      <div class="modal-row"><span class="modal-info-label">Product Category</span><span class="modal-info-val" id="modal-cat-val"></span></div>
+      <button class="modal-enquire" id="modal-enquire">Enquire About This Product &#x2192;</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Helpers ──────────────────────────────────────────────────────────
+function ss(id) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); }
+document.getElementById('yr').textContent = '© ' + new Date().getFullYear() + ' RKB International Pvt Ltd. All rights reserved.';
+
+// ── Cursor ───────────────────────────────────────────────────────────
+const cur = document.getElementById('cur'), cur2 = document.getElementById('cur2');
+let cx = 0, cy = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { cx = e.clientX; cy = e.clientY; });
+(function tick() {
+  rx += (cx - rx) * 0.12; ry += (cy - ry) * 0.12;
+  cur.style.left = cx + 'px'; cur.style.top = cy + 'px';
+  cur2.style.left = rx + 'px'; cur2.style.top = ry + 'px';
+  requestAnimationFrame(tick);
+})();
+
+// ── Scroll Reveal ────────────────────────────────────────────────────
+new IntersectionObserver((entries) => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('on'); }), { threshold: 0.08 })
+  .observe = (function(orig) {
+    const obs = new IntersectionObserver((entries) => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('on'); }), { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+  })();
+
+// ── Three.js Background Grid ─────────────────────────────────────────
+(function() {
+  const bg = document.getElementById('hero-bg');
+  const ctx = bg.getContext('2d');
+  let pulse = 0;
+  function resize() { bg.width = bg.parentElement.clientWidth; bg.height = bg.parentElement.clientHeight; }
+  resize(); window.addEventListener('resize', resize);
+  (function draw() {
+    requestAnimationFrame(draw);
+    const W = bg.width, H = bg.height;
+    ctx.clearRect(0, 0, W, H); pulse += 0.012;
+    ctx.strokeStyle = 'rgba(138,74,32,.07)'; ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 44) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 44) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+    const mx = W*.5, my = H*.5;
+    for (let i = 1; i <= 6; i++) {
+      const r = i*80 + Math.sin(pulse+i)*10, a = 0.04 + Math.sin(pulse-i*.5)*.02;
+      ctx.strokeStyle = `rgba(138,74,32,${a})`; ctx.lineWidth = i===3?1.5:.8;
+      ctx.beginPath(); ctx.arc(mx,my,r,0,Math.PI*2); ctx.stroke();
+    }
+    ctx.strokeStyle='rgba(138,74,32,.12)'; ctx.lineWidth=.8;
+    ctx.beginPath(); ctx.moveTo(mx-60,my); ctx.lineTo(mx+60,my); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mx,my-60); ctx.lineTo(mx,my+60); ctx.stroke();
+    ctx.beginPath(); ctx.arc(mx,my,6,0,Math.PI*2); ctx.fillStyle='rgba(138,74,32,.2)'; ctx.fill();
+  })();
+})();
+
+// ── Three.js Bearing ─────────────────────────────────────────────────
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const W = canvas.parentElement.clientWidth, H = canvas.parentElement.clientHeight || 500;
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(window.devicePixelRatio); renderer.setSize(W, H);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, W/H, .1, 100);
+  camera.position.set(0, 0, 9);
+  scene.add(new THREE.AmbientLight(0xd0b898, 1.8));
+  const d = new THREE.DirectionalLight(0xfff0d8, 3); d.position.set(4,6,5); scene.add(d);
+  const r = new THREE.DirectionalLight(0xb87040, 2); r.position.set(-5,-2,-3); scene.add(r);
+  const sM = new THREE.MeshStandardMaterial({ color:0x8a9aaa, metalness:.95, roughness:.15 });
+  const dM = new THREE.MeshStandardMaterial({ color:0x4a5560, metalness:.95, roughness:.2 });
+  const bM = new THREE.MeshStandardMaterial({ color:0x8a4a20, metalness:.7, roughness:.3 });
+  const ballM = new THREE.MeshStandardMaterial({ color:0xaabbcc, metalness:.98, roughness:.05 });
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.TorusGeometry(2.6,.4,24,80), sM));
+  g.add(new THREE.Mesh(new THREE.TorusGeometry(1.6,.35,24,80), dM));
+  g.add(new THREE.Mesh(new THREE.TorusGeometry(2.1,.08,12,80), bM));
+  const bg2 = new THREE.SphereGeometry(.28,24,24);
+  for (let i=0;i<12;i++){const a=(i/12)*Math.PI*2;const ball=new THREE.Mesh(bg2,ballM);ball.position.set(Math.cos(a)*2.1,Math.sin(a)*2.1,0);g.add(ball);}
+  scene.add(g);
+  (function anim(){requestAnimationFrame(anim);g.rotation.z+=.004;g.rotation.x+=.001;renderer.render(scene,camera);})();
+  window.addEventListener('resize',()=>{const w=canvas.parentElement.clientWidth,h=canvas.parentElement.clientHeight||500;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);});
+})();
+
+// ── Products ─────────────────────────────────────────────────────────
+const BASE = 'https://rkbinternational.com/wp-content/uploads/';
+const products = [
+  {name:'Full Component Track Roller – Yoke Type with Axial Guide Rib',cat:'bearing',ind:['Steel','Mining'],img:BASE+'2025/12/100.png'},
+  {name:'Full Component Track Roller – Yoke Type',cat:'bearing',ind:['Steel','Mining'],img:BASE+'2025/12/sf.png'},
+  {name:'Double Row Track Roller – Yoke Type',cat:'bearing',ind:['Steel','Mining'],img:BASE+'2025/12/sdf-2.png'},
+  {name:'Combined Bearing for Steel Section – Large Capacities',cat:'bearing',ind:['Steel'],img:BASE+'2025/12/asd-1.png'},
+  {name:'Bearing for Steel I-Section',cat:'bearing',ind:['Steel'],img:BASE+'2025/12/dsfsd.png'},
+  {name:'Combined Bearings for Steel C-Section',cat:'bearing',ind:['Steel'],img:BASE+'2025/12/2025-12-08-user1.png'},
+  {name:'Cylindrical Roller Thrust Bearing',cat:'bearing',ind:['Steel','Power'],img:BASE+'2025/12/sdf-1.png'},
+  {name:'Tapered Roller Thrust Bearing',cat:'bearing',ind:['Steel','Mining'],img:BASE+'2025/12/dfa.png'},
+  {name:'Screw Down Bearing',cat:'bearing',ind:['Steel'],img:BASE+'2025/12/aedf.png'},
+  {name:'Self-Aligning Radial Roller Bearing',cat:'bearing',ind:['Steel','Cement','Mining'],img:BASE+'2025/12/sde.png'},
+  {name:'Multirow Tapered Roller Bearing',cat:'bearing',ind:['Steel','Power'],img:BASE+'2025/12/jilji.png'},
+  {name:'Double Row Tapered Roller Bearing',cat:'bearing',ind:['Steel','Cement'],img:BASE+'2025/12/drfg.png'},
+  {name:'Single Row Tapered Roller Bearing',cat:'bearing',ind:['Steel','Cement','Mining'],img:BASE+'2025/12/asdf.png'},
+  {name:'Wagon Tippler',cat:'handling',ind:['Ports','Power','Steel'],img:BASE+'2025/04/WT-YTPS1-600x600_cleanup-300x300.png'},
+  {name:'ROT Roll',cat:'rotating',ind:['Steel'],img:BASE+'2024/11/Untitled_8-1-300x300.png'},
+  {name:'Valves – Ball, Butterfly, Globe, Check',cat:'flow',ind:['Oil & Gas','Power','Cement'],img:BASE+'2024/11/Untitled_22-300x300.png'},
+  {name:'Reciprocating Process Gas Compressors',cat:'rotating',ind:['Oil & Gas','Power'],img:BASE+'2024/11/natural-gas-compressor-filling-1-300x300.jpg'},
+  {name:'Pellet Roll',cat:'rotating',ind:['Steel','Mining'],img:BASE+'2024/11/Untitled_5-1-300x300.png'},
+  {name:'Piston Accumulators',cat:'flow',ind:['Steel','Oil & Gas'],img:BASE+'2024/11/Piston-Accumulator-1-300x300.png'},
+  {name:'SACRB Bearing',cat:'bearing',ind:['Steel','Cement'],img:BASE+'2024/11/Untitled_14-1-300x300.png'},
+  {name:'Ship Unloaders',cat:'handling',ind:['Ports','Steel','Power'],img:BASE+'2024/11/istockphoto-520138253-1024x1024_cleanup-300x300.png'},
+  {name:'Gearbox',cat:'motion',ind:['Steel','Cement','Mining','Power'],img:BASE+'2024/11/renk-turbo-gearbox-TL-01-1000x563ss-300x300.png'},
+  {name:'ID/FD Fans',cat:'rotating',ind:['Power','Cement','Steel'],img:BASE+'2024/11/id-fd-fan-500x500-1-300x300.webp'},
+  {name:'Flow Divider',cat:'flow',ind:['Steel','Oil & Gas'],img:BASE+'2024/11/Untitled_3-1-300x300.png'},
+  {name:'Gear Flow Divider',cat:'flow',ind:['Steel','Mining'],img:BASE+'2024/11/GEAR-MOTOR-High-Pressure-Gear-Flow-Divider-300x300.avif'},
+  {name:'Pneumatic Starter',cat:'motion',ind:['Mining','Oil & Gas'],img:BASE+'2024/11/PNEUMATIC-STARTER-300x300.jpg'},
+  {name:'Hydraulic Motors',cat:'motion',ind:['Steel','Mining','Oil & Gas'],img:BASE+'2024/11/HYDRAULIC-MOTORS-300x300.jpg'},
+  {name:'Pneumatic Motors',cat:'motion',ind:['Mining','Cement'],img:BASE+'2024/11/Pneumatic-Motor-300x300.jpg'},
+  {name:'Shims',cat:'motion',ind:['Steel','Power','Oil & Gas'],img:BASE+'2024/11/Thin-Shims-300x300.avif'},
+  {name:'Special High-Pressure Fittings',cat:'flow',ind:['Oil & Gas','Steel'],img:BASE+'2024/11/SPECIAL-HIGH-PRESSURE-FITTINGS-300x300.webp'},
+  {name:'Rotary Union',cat:'rotating',ind:['Steel','Power'],img:BASE+'2024/11/rotary-unions-300x300.jpg'},
+  {name:'Swivel Joint',cat:'rotating',ind:['Oil & Gas','Steel'],img:BASE+'2024/11/SWIVEL-JOINT-300x300.jpg'},
+  {name:'Rotary Joint',cat:'rotating',ind:['Steel','Power','Cement'],img:BASE+'2024/11/ROTARY-JOINT-300x300.jpg'},
+  {name:'Brakes and Clutch',cat:'motion',ind:['Steel','Mining','Ports'],img:BASE+'2024/11/Brakes-and-Clutch-300x300.png'},
+  {name:'Medium Voltage Switchgear',cat:'electrical',ind:['Steel','Power','Cement'],img:BASE+'2025/02/furncace-switch-gear-300x300.jpg'},
+  {name:'Electric Linear Actuator',cat:'electrical',ind:['Steel','Power','Oil & Gas'],img:BASE+'2024/11/ELECTRIC-LINEAR-ACTUTAOR-2_cleanup-300x300.png'},
+  {name:'Sheaves',cat:'handling',ind:['Mining','Ports','Steel'],img:BASE+'2024/11/Untitled_7-1-1-300x300.png'},
+  {name:'Barrel Coupling',cat:'motion',ind:['Steel','Power'],img:BASE+'2024/11/Untitled_6-1-1-300x300.png'},
+  {name:'Hooks',cat:'handling',ind:['Ports','Steel','Mining'],img:BASE+'2024/11/Untitled_5-1-1-300x300.png'},
+  {name:'ABC Bearing',cat:'bearing',ind:['Steel','Aluminium'],img:BASE+'2024/11/ABC-Bearing-1-300x300.jpg'},
+  {name:'Split Bearing',cat:'bearing',ind:['Mining','Cement','Power'],img:BASE+'2024/11/SPLIT-BEARING-1-300x300.jpg'},
+  {name:'Gunning Machines',cat:'handling',ind:['Steel','Cement'],img:BASE+'2024/11/refractory-gunning-machine-unit-price-300x300.avif'},
+  {name:'Hydraulic Cylinders',cat:'motion',ind:['Steel','Mining','Ports'],img:BASE+'2025/01/Hydraulic-Cylinder.jpeg'},
+  {name:'Injection System',cat:'handling',ind:['Steel'],img:BASE+'2025/01/crop_Koll-Carbon-and-Lime-Injection-System-for-EAF-LF-2-2_page-0002-300x300.jpg'},
+  {name:'Looper Roll',cat:'rotating',ind:['Steel'],img:BASE+'2025/01/Looper-Roll-300x300.jpg'},
+  {name:'Cone Dosing Valve',cat:'flow',ind:['Steel','Cement','Power'],img:BASE+'2025/01/cone-dosing-calve-300x300.png'},
+  {name:'Slewing Bearing',cat:'bearing',ind:['Ports','Mining','Steel'],img:BASE+'2025/01/Slew-Ring-Bearing-300x300.jpg'},
+  {name:'BR Type Bearings',cat:'bearing',ind:['Steel','Cement'],img:BASE+'2025/01/BR-TYPE-BEARINGS_cleanup-300x300.png'},
+  {name:'Track Roller Bearings',cat:'bearing',ind:['Steel','Mining'],img:BASE+'2025/12/100.png'},
+  {name:'Spindle Lubrication System',cat:'motion',ind:['Steel'],img:BASE+'2024/11/Untitled_3-1-300x300.png'},
+  {name:'Level Switch Indicators',cat:'electrical',ind:['Steel','Power','Oil & Gas'],img:BASE+'2025/01/LEVEL-SWITCH-INDICATORS-300x300.jpg'},
+  {name:'Non-Metallic Compensators (Bellows)',cat:'flow',ind:['Steel','Power','Cement'],img:BASE+'2025/01/Non-Metallic-Expansion-Joint-300x300.jpg'},
+  {name:'Servo Valve',cat:'flow',ind:['Steel','Oil & Gas'],img:BASE+'2025/01/sdrt.png'},
+  {name:'Centrifuge',cat:'rotating',ind:['Oil & Gas','Mining','Cement'],img:BASE+'2025/01/Centrifuge-Separator-300x300.jpg'},
+  {name:'Decanters',cat:'rotating',ind:['Oil & Gas','Mining'],img:BASE+'2025/01/DECANTER-300x300.jpg'},
+  {name:'Matrox Non-Metallic Liners',cat:'handling',ind:['Steel','Mining'],img:BASE+'2025/01/matrox-level-switch-300x300.jpg'},
+  {name:'Paddle Feeder',cat:'handling',ind:['Power','Steel','Cement'],img:BASE+'2025/01/Bucket-Wheel-Reclaimer-300x300.jpg'},
+  {name:'Limestone Stacker',cat:'handling',ind:['Cement','Power','Steel'],img:BASE+'2025/04/1.Linear-Stacker-300x300.png'},
+  {name:'Bucket Wheel Reclaimers',cat:'handling',ind:['Power','Cement','Mining'],img:BASE+'2025/01/Bucket-Wheel-Reclaimer-300x300.jpg'},
+  {name:'Barrel Reclaimers',cat:'handling',ind:['Power','Cement','Ports'],img:BASE+'2025/04/2-Reclaimers-300x300.png'},
+];
+
+const filters = [
+  {key:'all',label:'All'},{key:'bearing',label:'Bearings'},{key:'flow',label:'Flow Control'},
+  {key:'rotating',label:'Rotating Equipment'},{key:'motion',label:'Motion Drive'},
+  {key:'handling',label:'Material Handling'},{key:'electrical',label:'Electrical'},
+];
+
+let activeFilter = 'all', searchQ = '';
+const pfFilters = document.getElementById('pf-filters');
+const pcGrid = document.getElementById('pc-grid');
+
+filters.forEach(f => {
+  const btn = document.createElement('button');
+  btn.className = 'pf-btn' + (f.key==='all'?' active':'');
+  btn.textContent = f.label; btn.dataset.key = f.key;
+  btn.onclick = () => { activeFilter=f.key; pfFilters.querySelectorAll('.pf-btn').forEach(b=>b.classList.toggle('active',b.dataset.key===f.key)); render(); };
+  pfFilters.appendChild(btn);
+});
+document.getElementById('pf-search').addEventListener('input', e => { searchQ=e.target.value; render(); });
+
+function catLabel(k) { return filters.find(f=>f.key===k)?.label||k; }
+
+function render() {
+  const q = searchQ.toLowerCase().trim();
+  const list = products.filter(p => (activeFilter==='all'||p.cat===activeFilter) && (!q||p.name.toLowerCase().includes(q)||p.ind.some(i=>i.toLowerCase().includes(q))));
+  document.getElementById('pf-num').textContent = list.length;
+  document.getElementById('no-results').style.display = list.length?'none':'block';
+  pcGrid.innerHTML = list.map((p,i) => `<div class="pc" data-i="${products.indexOf(p)}">
+    <div class="pc-img"><img src="${p.img}" alt="${p.name}" loading="lazy"/></div>
+    <div class="pc-body"><span class="pc-cat">${catLabel(p.cat)}</span><h4>${p.name}</h4>
+    <div class="pc-ind">${p.ind.map(x=>`<span class="pc-tag">${x}</span>`).join('')}</div></div></div>`).join('');
+  pcGrid.querySelectorAll('.pc').forEach(c => c.onclick = () => openModal(products[+c.dataset.i]));
+}
+render();
+
+// ── Modal ─────────────────────────────────────────────────────────────
+const modal = document.getElementById('modal');
+function openModal(p) {
+  document.getElementById('modal-img').src = p.img;
+  document.getElementById('modal-img').alt = p.name;
+  const cl = catLabel(p.cat);
+  document.getElementById('modal-cat').textContent = cl;
+  document.getElementById('modal-name').textContent = p.name;
+  document.getElementById('modal-tags').innerHTML = p.ind.map(x=>`<span class="modal-tag">${x}</span>`).join('');
+  document.getElementById('modal-cat-val').textContent = cl;
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() { modal.classList.add('hidden'); document.body.style.overflow = ''; }
+document.getElementById('modal-close').onclick = closeModal;
+modal.onclick = e => { if (e.target===modal) closeModal(); };
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+document.getElementById('modal-enquire').onclick = () => { closeModal(); setTimeout(()=>ss('contact'),260); };
+
+// ── Contact Form ──────────────────────────────────────────────────────
+document.getElementById('btn-submit').onclick = function() {
+  this.textContent = 'Sending…';
+  setTimeout(() => {
+    document.getElementById('contact-form').style.display = 'none';
+    document.getElementById('form-success').classList.add('show');
+  }, 800);
+};
+
+// ── Fix scroll reveal (re-run after dynamic content) ─────────────────
+const revObs = new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('on'); }), {threshold:0.08});
+document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+</script>
+</body>
+</html>
